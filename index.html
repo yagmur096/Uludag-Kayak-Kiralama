@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uludağ Kayak Kiralama</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>❄</span>
+            ULUDAĞ
+            <small>KAYAK KİRALAMA</small>
+        </div>
+
+        <nav>
+            <a href="#overview" class="active">▦ Genel Bakış</a>
+            <a href="#newRental">🎿 Yeni Kiralama</a>
+            <a href="#rentalRecords">📋 Kiralama Kayıtları</a>
+            <a href="#dailyReport">📊 Gün Sonu Raporu</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span>ULUDAĞ · BURSA</span>
+            <p>Kayak Kiralama Sistemi</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="overview">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">YÖNETİM PANELİ</p>
+                <h1>Genel Bakış</h1>
+            </div>
+            <div class="date" id="currentDate"></div>
+        </header>
+
+        <!-- WELCOME -->
+        <section class="welcome">
+            <div>
+                <p>KIŞ SEZONU YÖNETİM PANELİ</p>
+                <h2>Hoş geldiniz!</h2>
+                <span>Bugünkü kiralama işlemlerinizi buradan yönetin.</span>
+            </div>
+            <div class="welcome-icon">🏔️</div>
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>Bugünkü Kiralama</span>
+                <h3 id="rentalCount">0</h3>
+                <small>Toplam işlem</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Bugünkü Ciro</span>
+                <h3 id="totalRevenue">0 ₺</h3>
+                <small>Toplam gelir</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Çocuk İndirimi</span>
+                <h3>%30</h3>
+                <small>Çocuk ekipmanlarında</small>
+            </div>
+
+        </section>
+
+        <!-- NEW RENTAL -->
+        <section class="content-section" id="newRental">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">HIZLI İŞLEM</p>
+                    <h2>Yeni Kiralama</h2>
+                </div>
+            </div>
+
+            <div class="rental-card">
+
+                <form id="rentalForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="customerName">Müşteri Adı</label>
+                            <input type="text" id="customerName"
+                                placeholder="Müşteri adı (isteğe bağlı)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="equipment">Ekipman Türü</label>
+                            <select id="equipment" required>
+                                <option value="ski">Kayak Takımı</option>
+                                <option value="snowboard">Snowboard</option>
+                                <option value="helmet">Kask</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration">Kiralama Türü</label>
+                            <select id="duration" required>
+                                <option value="hourly">Saatlik</option>
+                                <option value="daily">Günlük</option>
+                                <option value="weekly">Haftalık</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="durationCount" id="durationLabel">Saat Sayısı</label>
+                            <input type="number" id="durationCount"
+                                min="1" value="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quantity">Ekipman Adedi</label>
+                            <input type="number" id="quantity"
+                                min="1" value="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rentalDate">Kiralama Tarihi</label>
+                            <input type="date" id="rentalDate" required>
+                        </div>
+
+                    </div>
+
+                    <label class="discount-option">
+                        <input type="checkbox" id="childDiscount">
+                        <span>Çocuk ekipmanı (%30 indirim)</span>
+                    </label>
+
+                    <div class="price-preview">
+                        <div>
+                            <span>Hesaplanan Toplam Ücret</span>
+                            <h2 id="calculatedPrice">150 ₺</h2>
+                        </div>
+                        <span class="price-icon">❄</span>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        + Kiralamayı Kaydet
+                    </button>
+
+                    <p id="formMessage" class="form-message"></p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- RENTAL RECORDS -->
+        <section class="content-section" id="rentalRecords">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">İŞLEM GEÇMİŞİ</p>
+                    <h2>Kiralama Kayıtları</h2>
+                </div>
+            </div>
+
+            <div class="rental-card table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Müşteri</th>
+                            <th>Ekipman</th>
+                            <th>Süre</th>
+                            <th>Adet</th>
+                            <th>Tarih</th>
+                            <th>Toplam</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rentalTableBody">
+                        <tr>
+                            <td colspan="6">Henüz kayıt bulunmuyor.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- DAILY REPORT -->
+        <section class="content-section" id="dailyReport">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">GÜNLÜK PERFORMANS</p>
+                    <h2>Gün Sonu Raporu</h2>
+                </div>
+            </div>
+
+            <div class="report-grid">
+
+                <div class="report-card">
+                    <span>Toplam Kiralama</span>
+                    <h3 id="reportCount">0</h3>
+                    <small>Bugünkü işlem sayısı</small>
+                </div>
+
+                <div class="report-card">
+                    <span>Toplam Ciro</span>
+                    <h3 id="reportRevenue">0 ₺</h3>
+                    <small>Bugünkü toplam gelir</small>
+                </div>
+
+                <div class="report-card">
+                    <span>En Çok Kiralanan</span>
+                    <h3 id="popularEquipment">-</h3>
+                    <small>Bugünkü ekipman tercihi</small>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
