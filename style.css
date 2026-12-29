@@ -537,3 +537,55 @@ tbody tr:hover {
         grid-template-columns: 1fr;
     }
 }
+
+/* KAYIT BUTONLARI */
+
+td small {
+    display: block;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+td button,
+.cancel-btn {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.actions {
+    white-space: nowrap;
+}
+
+td button.danger {
+    color: #C0392B;
+}
+
+td button.status-btn {
+    background: #FFF4DE;
+    border-color: #F3D28A;
+    color: #8A5A00;
+}
+
+td button.status-btn.returned {
+    background: #E5F6EA;
+    border-color: #A9DBB8;
+    color: #1E6B38;
+}
+
+.cancel-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px;
+}
+
+.cancel-btn[hidden] {
+    display: none;
+}

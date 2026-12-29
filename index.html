@@ -25,6 +25,7 @@
             <a href="#newRental">🎿 Yeni Kiralama</a>
             <a href="#rentalRecords">📋 Kiralama Kayıtları</a>
             <a href="#dailyReport">📊 Gün Sonu Raporu</a>
+            <a href="#priceList">🏷️ Fiyat Listesi</a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -72,9 +73,9 @@
             </div>
 
             <div class="stat-card">
-                <span>Çocuk İndirimi</span>
-                <h3>%30</h3>
-                <small>Çocuk ekipmanlarında</small>
+                <span>Şu An Kirada</span>
+                <h3 id="activeCount">0</h3>
+                <small>Teslim alınmamış ekipman</small>
             </div>
 
         </section>
@@ -99,6 +100,12 @@
                             <label for="customerName">Müşteri Adı</label>
                             <input type="text" id="customerName"
                                 placeholder="Müşteri adı (isteğe bağlı)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customerPhone">Telefon</label>
+                            <input type="tel" id="customerPhone"
+                                placeholder="05xx xxx xx xx (isteğe bağlı)">
                         </div>
 
                         <div class="form-group">
@@ -136,6 +143,11 @@
                             <input type="date" id="rentalDate" required>
                         </div>
 
+                        <div class="form-group">
+                            <label for="deposit">Alınan Depozito (₺)</label>
+                            <input type="number" id="deposit" min="0" value="0">
+                        </div>
+
                     </div>
 
                     <label class="discount-option">
@@ -153,6 +165,10 @@
 
                     <button type="submit" class="submit-btn">
                         + Kiralamayı Kaydet
+                    </button>
+
+                    <button type="button" id="cancelEdit" class="cancel-btn" hidden>
+                        Düzenlemekten Vazgeç
                     </button>
 
                     <p id="formMessage" class="form-message"></p>
@@ -184,12 +200,15 @@
                             <th>Adet</th>
                             <th>Tarih</th>
                             <th>Toplam</th>
+                            <th>Depozito</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
                         </tr>
                     </thead>
 
                     <tbody id="rentalTableBody">
                         <tr>
-                            <td colspan="6">Henüz kayıt bulunmuyor.</td>
+                            <td colspan="9">Henüz kayıt bulunmuyor.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -228,6 +247,32 @@
                     <small>Bugünkü ekipman tercihi</small>
                 </div>
 
+            </div>
+
+        </section>
+
+        <!-- PRICE LIST -->
+        <section class="content-section" id="priceList">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">TARİFELER</p>
+                    <h2>Fiyat Listesi</h2>
+                </div>
+            </div>
+
+            <div class="rental-card table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ekipman</th>
+                            <th>Saatlik</th>
+                            <th>Günlük</th>
+                            <th>Haftalık</th>
+                        </tr>
+                    </thead>
+                    <tbody id="priceTableBody"></tbody>
+                </table>
             </div>
 
         </section>

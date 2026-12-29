@@ -28,6 +28,26 @@ const rentalDate = document.getElementById("rentalDate");
 const childDiscount = document.getElementById("childDiscount");
 const calculatedPrice = document.getElementById("calculatedPrice");
 const formMessage = document.getElementById("formMessage");
+const customerPhone = document.getElementById("customerPhone");
+const deposit = document.getElementById("deposit");
+const submitButton = form.querySelector(".submit-btn");
+const cancelEdit = document.getElementById("cancelEdit");
+const tableBody = document.getElementById("rentalTableBody");
+
+const equipmentNames = {
+    ski: "Kayak Takımı",
+    snowboard: "Snowboard",
+    helmet: "Kask"
+};
+
+const durationNames = {
+    hourly: "Saat",
+    daily: "Gün",
+    weekly: "Hafta"
+};
+
+// Düzenlenen kaydın numarası (yeni kayıtta null)
+let editingId = null;
 
 // TARİHİ AYARLA
 function getToday() {
@@ -43,7 +63,6 @@ rentalDate.value = getToday();
 
 // FİYAT HESAPLAMA
 function calculatePrice() {
-    console.log("Hesaplama fonksiyonu çalıştı");
     const selectedEquipment = equipment.value;
     const selectedDuration = duration.value;
 
@@ -120,25 +139,113 @@ function saveRentals(rentals) {
     localStorage.setItem("uludagRentals", JSON.stringify(rentals));
 }
 
+function formatMoney(value) {
+    return value.toLocaleString("tr-TR") + " ₺";
+}
+
+// Kullanıcının yazdığı metni tabloda güvenle göstermek için
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+}
+
 // GÜNLÜK İSTATİSTİKLER
 function updateDashboard() {
     const rentals = getRentals();
     const today = getToday();
 
-    const todayRentals = rentals.filter(
-        rental => rental.date === today
+    const todayRentals = rentals.filter(rental => rental.date === today);
+
+    const revenue = todayRentals.reduce(
+        (sum, rental) => sum + rental.total, 0
     );
 
-    const totalRevenue = todayRentals.reduce(
-        (sum, rental) => sum + rental.total,
-        0
+    // Teslim edilmemiş ekipman sayısı (tüm tarihler)
+    const activeCount = rentals
+        .filter(rental => !rental.returned)
+        .reduce((sum, rental) => sum + rental.quantity, 0);
+
+    document.getElementById("rentalCount").textContent = todayRentals.length;
+    document.getElementById("totalRevenue").textContent = formatMoney(revenue);
+    document.getElementById("activeCount").textContent = activeCount;
+}
+
+// GÜN SONU RAPORU
+function renderDailyReport() {
+    const today = getToday();
+    const todayRentals = getRentals().filter(rental => rental.date === today);
+
+    const revenue = todayRentals.reduce(
+        (sum, rental) => sum + rental.total, 0
     );
 
-    document.getElementById("rentalCount").textContent =
-        todayRentals.length;
+    const counts = {};
 
-    document.getElementById("totalRevenue").textContent =
-        totalRevenue.toLocaleString("tr-TR") + " ₺";
+    todayRentals.forEach(rental => {
+        counts[rental.equipment] =
+            (counts[rental.equipment] || 0) + rental.quantity;
+    });
+
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+    document.getElementById("reportCount").textContent = todayRentals.length;
+    document.getElementById("reportRevenue").textContent = formatMoney(revenue);
+    document.getElementById("popularEquipment").textContent =
+        entries.length > 0 ? equipmentNames[entries[0][0]] : "-";
+}
+
+// KAYIT TABLOSU
+function renderRentals() {
+    const rentals = getRentals();
+
+    if (rentals.length === 0) {
+        tableBody.innerHTML =
+            '<tr><td colspan="9">Henüz kayıt bulunmuyor.</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = rentals.map(rental => `
+        <tr>
+            <td>${escapeHtml(rental.customer)}<small>${escapeHtml(rental.phone || "")}</small></td>
+            <td>${equipmentNames[rental.equipment]}</td>
+            <td>${rental.durationCount} ${durationNames[rental.duration]}</td>
+            <td>${rental.quantity}</td>
+            <td>${rental.date}</td>
+            <td><strong>${formatMoney(rental.total)}</strong></td>
+            <td>${formatMoney(rental.deposit || 0)}</td>
+            <td>
+                <button type="button" data-action="status" data-id="${rental.id}"
+                    class="status-btn ${rental.returned ? "returned" : ""}"
+                    title="Durumu değiştirmek için tıklayın">
+                    ${rental.returned ? "Teslim edildi" : "Kirada"}
+                </button>
+            </td>
+            <td class="actions">
+                <button type="button" data-action="edit" data-id="${rental.id}">Düzenle</button>
+                <button type="button" data-action="delete" data-id="${rental.id}" class="danger">İptal</button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+// FİYAT LİSTESİ
+function renderPriceList() {
+    document.getElementById("priceTableBody").innerHTML =
+        Object.entries(prices).map(([key, price]) => `
+            <tr>
+                <td>${equipmentNames[key]}</td>
+                ${["hourly", "daily", "weekly"].map(type =>
+                    `<td>${price[type] === undefined ? "—" : formatMoney(price[type])}</td>`
+                ).join("")}
+            </tr>
+        `).join("");
+}
+
+function refreshAll() {
+    updateDashboard();
+    renderRentals();
+    renderDailyReport();
 }
 
 // TARİH GÖSTERİMİ
@@ -161,6 +268,21 @@ durationCount.addEventListener("input", calculatePrice);
 quantity.addEventListener("input", calculatePrice);
 childDiscount.addEventListener("change", calculatePrice);
 
+// FORMU TEMİZLE
+function resetForm() {
+    editingId = null;
+    form.reset();
+    rentalDate.value = getToday();
+    submitButton.textContent = "+ Kiralamayı Kaydet";
+    cancelEdit.hidden = true;
+    updateDurationOptions();
+}
+
+cancelEdit.addEventListener("click", () => {
+    resetForm();
+    formMessage.textContent = "";
+});
+
 // FORM GÖNDERİLDİĞİNDE
 form.addEventListener("submit", function(event) {
     event.preventDefault();
@@ -173,120 +295,85 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
+    const rentals = getRentals();
+    const index = rentals.findIndex(rental => rental.id === editingId);
+
     const rental = {
-        id: Date.now(),
+        id: index >= 0 ? editingId : Date.now(),
         customer: customerName.value.trim() || "İsimsiz Müşteri",
+        phone: customerPhone.value.trim(),
         equipment: equipment.value,
         duration: duration.value,
         durationCount: Number(durationCount.value),
         quantity: Number(quantity.value),
         childDiscount: childDiscount.checked,
         date: rentalDate.value,
-        total: total
+        total: total,
+        deposit: Number(deposit.value) || 0,
+        returned: index >= 0 ? Boolean(rentals[index].returned) : false
     };
 
-    const rentals = getRentals();
-    rentals.push(rental);
+    if (index >= 0) {
+        rentals[index] = rental;
+    } else {
+        rentals.push(rental);
+    }
+
     saveRentals(rentals);
 
-    formMessage.textContent =
-        "✓ Kiralama başarıyla kaydedildi!";
-
+    formMessage.textContent = index >= 0
+        ? "✓ Kayıt güncellendi!"
+        : "✓ Kiralama başarıyla kaydedildi!";
     formMessage.style.color = "green";
 
-    updateDashboard();
-renderRentals();
-renderDailyReport();
-function renderDailyReport() {
-    const today = getToday();
+    resetForm();
+    refreshAll();
+});
 
-    const todayRentals = getRentals().filter(
-        rental => rental.date === today
-    );
+// TABLODAKİ BUTONLAR
+tableBody.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
 
-    const revenue = todayRentals.reduce(
-        (sum, rental) => sum + rental.total, 0
-    );
-
-    const equipmentCounts = {};
-
-    todayRentals.forEach(rental => {
-        const name = rental.equipment;
-
-        equipmentCounts[name] =
-            (equipmentCounts[name] || 0) + rental.quantity;
-    });
-
-    const equipmentNames = {
-        ski: "Kayak",
-        snowboard: "Snowboard",
-        helmet: "Kask"
-    };
-
-    let popular = "-";
-
-    const entries = Object.entries(equipmentCounts);
-
-    if (entries.length > 0) {
-        entries.sort((a, b) => b[1] - a[1]);
-        popular = equipmentNames[entries[0][0]];
-    }
-
-    document.getElementById("reportCount").textContent =
-        todayRentals.length;
-
-    document.getElementById("reportRevenue").textContent =
-        revenue.toLocaleString("tr-TR") + " ₺";
-
-    document.getElementById("popularEquipment").textContent =
-        popular;
-}
-
-function renderRentals() {
+    const id = Number(button.dataset.id);
     const rentals = getRentals();
-    const tableBody = document.getElementById("rentalTableBody");
+    const rental = rentals.find(item => item.id === id);
+    if (!rental) return;
 
-    if (!tableBody) return;
+    if (button.dataset.action === "status") {
+        rental.returned = !rental.returned;
+        saveRentals(rentals);
+        refreshAll();
 
-    if (rentals.length === 0) {
-        tableBody.innerHTML =
-            '<tr><td colspan="6">Henüz kayıt bulunmuyor.</td></tr>';
-        return;
+    } else if (button.dataset.action === "delete") {
+        if (!confirm(`${rental.customer} kaydı iptal edilip silinsin mi?`)) return;
+
+        saveRentals(rentals.filter(item => item.id !== id));
+        if (editingId === id) resetForm();
+        refreshAll();
+
+    } else if (button.dataset.action === "edit") {
+        editingId = id;
+        customerName.value =
+            rental.customer === "İsimsiz Müşteri" ? "" : rental.customer;
+        customerPhone.value = rental.phone || "";
+        equipment.value = rental.equipment;
+        duration.value = rental.duration;
+        durationCount.value = rental.durationCount;
+        quantity.value = rental.quantity;
+        childDiscount.checked = rental.childDiscount;
+        rentalDate.value = rental.date;
+        deposit.value = rental.deposit || 0;
+
+        updateDurationOptions();
+        submitButton.textContent = "Değişiklikleri Kaydet";
+        cancelEdit.hidden = false;
+        formMessage.textContent = "";
+        document.getElementById("newRental").scrollIntoView({ behavior: "smooth" });
     }
-
-    const equipmentNames = {
-        ski: "Kayak Takımı",
-        snowboard: "Snowboard",
-        helmet: "Kask"
-    };
-
-    const durationNames = {
-        hourly: "Saat",
-        daily: "Gün",
-        weekly: "Hafta"
-    };
-
-    tableBody.innerHTML = rentals.map(rental => `
-        <tr>
-            <td>${rental.customer}</td>
-            <td>${equipmentNames[rental.equipment]}</td>
-            <td>${rental.durationCount} ${durationNames[rental.duration]}</td>
-            <td>${rental.quantity}</td>
-            <td>${rental.date}</td>
-            <td><strong>${rental.total.toLocaleString("tr-TR")} ₺</strong></td>
-        </tr>
-    `).join("");
-}
-
-    form.reset();
-
-    rentalDate.value = getToday();
-    durationCount.value = 1;
-    quantity.value = 1;
-
-    updateDurationOptions();
 });
 
 // İLK AÇILIŞ
 updateDurationOptions();
-updateDashboard();
+renderPriceList();
+refreshAll();
