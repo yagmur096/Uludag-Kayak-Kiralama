@@ -14,7 +14,11 @@ Kiralama işlemlerini kolaylaştırmak, ekipman ücretlerini otomatik hesaplamak
 - Çocuk ekipmanlarında %30 indirim.
 - Saatlik kiralama ücretinin günlük fiyatı aşmasını engelleme.
 - Birden fazla ekipman için ücret hesaplama.
-- Kiralama kayıtlarını listeleme.
+- Müşteri telefonu ve alınan depozito bilgisini kaydetme.
+- Kiralama kayıtlarını listeleme, düzenleme ve iptal etme.
+- İade takibi ("Kirada" / "Teslim edildi").
+- Şu an kirada olan ekipman sayısını görüntüleme.
+- Ekipman fiyat listesini görüntüleme.
 - Günlük toplam kiralama sayısını görüntüleme.
 - Günlük ciro hesaplama.
 - En çok kiralanan ekipmanı görüntüleme.
@@ -38,6 +42,36 @@ Kiralama işlemlerini kolaylaştırmak, ekipman ücretlerini otomatik hesaplamak
 | Kask | - | 50 TL | - |
 
 Çocuk ekipmanlarında %30 indirim uygulanmaktadır.
+
+## Kurulum ve Çalıştırma
+
+Kurulum gerektirmez. Depoyu indirin ve `index.html` dosyasını tarayıcıda açın.
+
+```bash
+git clone https://github.com/yagmur096/Uludag-Kayak-Kiralama.git
+```
+
+## Kullanım
+
+1. **Yeni Kiralama** formunda müşteri ve ekipman bilgilerini girin.
+2. Hesaplanan ücreti kontrol edip **Kiralamayı Kaydet** butonuna basın.
+3. Ekipman geri geldiğinde **Kirada** butonuna tıklayarak teslim alındı olarak işaretleyin.
+4. Gün sonunda **Gün Sonu Raporu** bölümünü inceleyin.
+
+## Dosya Yapısı
+
+| Dosya | Görevi |
+|---|---|
+| `index.html` | Sayfa yapısı |
+| `style.css` | Tasarım ve mobil uyum |
+| `script.js` | Fiyat hesaplama, kayıtlar ve raporlar |
+
+Fiyatlar `script.js` dosyasındaki `prices` bölümünden değiştirilebilir.
+
+## Sınırlamalar
+
+- Kayıtlar yalnızca kullanılan tarayıcıda saklanır; cihazlar arasında paylaşılmaz. Tarayıcı verileri silinirse kayıtlar da silinir.
+- Panelde kullanıcı girişi yoktur.
 
 ## Canlı Site
 
